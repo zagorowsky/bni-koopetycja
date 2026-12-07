@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Konkurent czy niewykorzystany partner? | Edukacja BNI</title>
+<link rel="icon" type="image/png" href="bni-logo.png">
+<style>
+/* ===== Design system BNI (tokeny z claude.ai/artifact BNI, źródło: bni.com) ===== */
+:root{
+  --bni-red:#cf2030; --bni-red-deep:#9a0d1a; --bni-red-dark:#ab0e1c;
+  --bni-grey:#64666a; --ink:#141414; --black:#000;
+  --surface:#fff; --surface-100:#f2f2f2; --surface-150:#f1f1f1;
+  --line:#d9d9d9; --border:#c8c8c8;
+  --overlay-quote:rgba(0,0,0,.35);
+  --shadow-card:4px 4px 20px 0 rgba(0,0,0,.16);
+  --shadow-panel:4px 4px 24px 0 rgba(0,0,0,.16);
+  --radius-md:16px; --radius-lg:20px; --radius-xl:24px; --radius-pill:999px;
+  --font-sans:"Helvetica Neue LT Std","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+html,body{margin:0;height:100%;background:#1c1c1d;overflow:hidden;}
+*,*::before,*::after{box-sizing:border-box;}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:var(--font-sans);}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;display:none!important;}
+#stage>section.active{display:flex!important;}
+
+/* ===== Slajd ===== */
+section{background:var(--surface);color:var(--ink);padding:176px 128px 150px;display:flex;flex-direction:column;gap:44px;}
+section.grey{background:var(--surface-100);}
+section.red{background:var(--bni-red);color:var(--surface);}
+section.slate{background:var(--bni-grey);color:var(--surface);}
+section p,section h1,section h2,section h3{margin:0;}
+h1{font-size:104px;line-height:1.05;font-weight:700;letter-spacing:-1px;}
+h2{font-size:66px;line-height:1.1;font-weight:700;letter-spacing:-.5px;}
+h3{font-size:36px;line-height:1.2;font-weight:700;}
+p{font-size:28px;line-height:1.45;}
+em.acc{font-style:normal;color:var(--bni-red);}
+.red em.acc,.slate em.acc{color:var(--surface);text-decoration:underline;text-decoration-thickness:6px;text-underline-offset:10px;}
+.eyebrow{font-size:26px;font-weight:700;color:var(--bni-red);}
+.red .eyebrow,.slate .eyebrow{color:var(--surface-100);}
+.lead{font-size:36px;line-height:1.35;color:var(--bni-grey);}
+.red .lead,.slate .lead{color:var(--surface-100);}
+.muted{color:var(--bni-grey);}
+.source{position:absolute;left:128px;bottom:52px;width:1500px;font-size:21px;color:var(--bni-grey);}
+.red .source,.slate .source{color:var(--surface-100);}
+.row{display:flex;gap:56px;}
+.col{display:flex;flex-direction:column;gap:24px;min-width:0;}
+.f1{flex:1;}
+.spacer{flex:1;}
+.card{background:var(--surface);border-radius:var(--radius-xl);box-shadow:var(--shadow-card);padding:40px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+section:not(.grey) .card.flat{box-shadow:none;background:var(--surface-100);}
+.num{font-weight:700;line-height:1;color:var(--bni-red);letter-spacing:-2px;}
+.pill{display:inline-flex;align-items:center;gap:12px;border-radius:var(--radius-pill);padding:12px 28px;font-size:24px;font-weight:700;background:var(--surface-100);color:var(--ink);white-space:nowrap;}
+.grey .pill{background:var(--surface);}
+.fadeup{animation:fadeup .6s ease-out both;}
+@keyframes fadeup{from{opacity:0;transform:translateY(24px);}}
+
+/* Elementy pokazywane po kliknięciu */
+.frag{opacity:0;transform:translateY(28px);transition:opacity .45s ease,transform .45s ease;}
+.frag.on{opacity:1;transform:none;}
+/* Notatki prowadzącego (klawisz N) */
+aside.notes{display:none;}
+
+/* ===== Elementy stałe ===== */
+#logo{position:absolute;left:128px;top:56px;height:62px;z-index:10;}
+#logo.off{display:none;}
+#sec{position:absolute;right:128px;top:64px;z-index:10;display:flex;gap:12px;align-items:center;}
+#sec .pill{font-size:21px;padding:10px 22px;background:var(--surface-100);color:var(--bni-grey);}
+#sec .pill b{color:var(--bni-red);}
+#sec.inv .pill{background:rgba(255,255,255,.16);color:var(--surface);}
+#sec.inv .pill b{color:var(--surface);}
+#pager{position:absolute;right:56px;bottom:40px;z-index:10;font:700 20px var(--font-sans);color:var(--bni-grey);}
+#pager.inv{color:var(--surface-100);}
+body.hide-ui #pager{display:none;}
+#notesPanel{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:42vh;overflow:auto;background:rgba(20,20,20,.94);color:#f2f2f2;font:16px/1.5 var(--font-sans);padding:18px 28px;display:none;}
+#notesPanel b{color:#fff;}
+body.show-notes #notesPanel{display:block;}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;font:14px var(--font-sans);color:#f2f2f2;background:rgba(0,0,0,.6);padding:8px 14px;border-radius:99px;transition:opacity .6s;}
+
+.opening h1{margin-top:22px;}
+.opening .word-blend{display:flex;align-items:baseline;gap:22px;margin-top:34px;}
+.word-blend strong{color:var(--bni-red);font-size:44px;}
+.word-blend .blend-symbol{color:var(--bni-red);font-weight:700;}
+.word-blend small{display:block;font-size:23px;}
+.centered{justify-content:center;}
+.centered h1{font-size:92px;}
+.deal{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:end;}
+.deal-year .num{display:block;font-size:210px;line-height:.9;letter-spacing:-.06em;}
+.deal-year .lead{margin-top:14px;}
+.deal-people{display:flex;flex-direction:column;justify-content:center;gap:22px;border-left:3px solid var(--line);padding-left:52px;}
+.deal-people strong{display:block;font-size:50px;line-height:1.04;}
+.deal-people span{color:var(--bni-grey);}
+.deal-terms{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.deal-terms .card{padding:32px;}
+.card p{color:var(--bni-grey);}
+.equation{display:grid;grid-template-columns:1fr auto 1fr;gap:38px;align-items:center;margin-top:24px;}
+.equation .card{min-height:250px;justify-content:center;}
+.equation h3{font-size:50px;}
+.equation p{font-size:32px;}
+.equation-plus{font-size:96px;font-weight:700;color:var(--bni-red);}
+.pie-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.pie-card{text-align:center;align-items:center;gap:12px;padding:34px 40px;}
+.pie-card p{max-width:570px;min-height:82px;}
+.pie-area{height:365px;display:grid;place-items:center;}
+.pie{width:var(--diameter);height:var(--diameter);border-radius:50%;display:grid;grid-template-columns:1fr 1fr;align-items:center;background:linear-gradient(to right,var(--bni-grey) 0%,var(--bni-grey) 50%,var(--bni-red) 50%,var(--bni-red) 100%);color:var(--surface);font-size:38px;font-weight:700;}
+.pie.small{--diameter:238px;}
+.pie.large{--diameter:350px;}
+.profiles{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.profiles h3{color:var(--bni-red);font-size:42px;}
+.profiles dl{margin:0;}
+.profiles dl div{display:grid;grid-template-columns:205px 1fr;gap:14px;align-items:baseline;border-top:1px solid var(--line);padding:19px 0;}
+.profiles dt{color:var(--bni-grey);font-size:24px;font-weight:700;}
+.profiles dd{margin:0;font-size:29px;font-weight:700;}
+.opportunities{display:grid;grid-template-columns:repeat(6,1fr);gap:26px;}
+.opportunities .card{grid-column:span 2;min-height:204px;padding:30px;}
+.opportunities .card:nth-child(4){grid-column:2 / span 2;}
+.opportunities h3{color:var(--bni-red);}
+.questions{display:grid;gap:23px;margin:0;padding:0;list-style:none;}
+.questions li{display:flex;align-items:center;gap:28px;min-height:130px;padding:21px 32px;border-radius:var(--radius-xl);background:var(--surface-100);font-size:41px;font-weight:700;}
+.questions span{display:grid;place-items:center;flex:0 0 64px;height:64px;border-radius:50%;background:var(--bni-red);color:var(--surface);font-size:35px;}
+.source a{color:inherit;text-underline-offset:.18em;}
+:focus-visible{outline:3px solid var(--bni-red);outline-offset:5px;}
+.opening .mystery{font-size:200px;letter-spacing:-4px;margin-top:22px;}
+.opening .tagline{margin-top:28px;}
+.rivals{display:grid;grid-template-columns:1fr 1fr;gap:36px;flex:1;min-height:0;}
+.rivals .card{justify-content:center;gap:18px;}
+.rivals ul{margin:0;padding-left:30px;display:flex;flex-direction:column;gap:12px;}
+.rivals li{font-size:30px;line-height:1.35;}
+.niches{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.niches .card{min-height:230px;padding:32px;gap:10px;}
+.niches h3{font-size:32px;}
+.niches .pill{align-self:flex-start;margin-top:auto;background:var(--bni-red);color:var(--surface);font-size:20px;padding:8px 18px;}
+.opportunities .ex{font-size:21px;color:var(--bni-red);font-weight:700;margin-top:auto;}
+@media (prefers-reduced-motion:reduce){
+  .fadeup,.frag,#hint{animation:none;transition:none;}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Prezentacja o koopetycji">
+<section id="otwarcie" class="opening" data-sec="Edukacja BNI" aria-labelledby="title-1">
+  <div class="spacer"></div>
+  <div class="fadeup">
+    <p class="eyebrow">Łączone spotkanie dwóch grup BNI</p>
+    <h1 id="title-1" class="mystery" lang="en">Coopetition<em class="acc">?</em></h1>
+  </div>
+  <div class="frag">
+    <p class="lead word-blend">
+      <span><span lang="en">cooperation</span><small>współpraca</small></span>
+      <span class="blend-symbol">+</span>
+      <span><span lang="en">competition</span><small>konkurencja</small></span>
+    </p>
+    <h2 class="tagline">Konkurent czy <em class="acc">niewykorzystany partner?</em></h2>
+  </div>
+  <div class="spacer"></div>
+  <p class="source">Na podstawie: A. Brandenburger, B. Nalebuff, „Co-opetition”, 1996</p>
+  <aside class="notes"><b>0:30 · Otwarcie (Maciej).</b> Najpierw na ekranie tylko „Coopetition?”. Zapytaj salę, co to może znaczyć, i&nbsp;daj chwilę na zgadywanie. Kliknij: rozwinięcie cooperation + competition i&nbsp;hasło. W&nbsp;języku polskim nie ma dobrego odpowiednika, więc zostajemy przy angielskim słowie. O&nbsp;tym zjawisku jest cała książka, do której wrócimy za chwilę. Na co dzień w każdej z naszych grup dana branża ma jedno miejsce. Dziś spotykają się dwie grupy i część branż się powtarza. Pomyślcie o osobie na tej sali, która robi coś podobnego do was. Za chwilę wrócimy do tej osoby. Najpierw cofnijmy się do 1997 roku.</aside>
+</section>
+
+<section id="apple-i-microsoft" class="grey" data-sec="01 · Historia" aria-labelledby="title-2">
+  <h2 id="title-2">Apple i&nbsp;Microsoft</h2>
+  <div class="deal">
+    <div class="deal-year fadeup">
+      <span class="num">1997</span>
+      <p class="lead">Macworld, Boston</p>
+    </div>
+    <div class="deal-people fadeup">
+      <p><strong>Steve Jobs</strong><span>Apple</span></p>
+      <p><strong>Bill Gates</strong><span>Microsoft</span></p>
+    </div>
+  </div>
+  <div class="deal-terms">
+    <article class="card frag"><h3>150 mln dolarów</h3><p>Inwestycja Microsoftu w&nbsp;Apple</p></article>
+    <article class="card frag"><h3>Office dla Maca</h3><p>Dalszy rozwój pakietu</p></article>
+    <article class="card frag"><h3>Licencje patentowe</h3><p>Obie firmy udzielają ich sobie wzajemnie</p></article>
+  </div>
+  <p class="source"><a href="https://news.microsoft.com/source/1997/08/06/microsoft-and-apple-affirm-commitment-to-build-next-generation-software-for-macintosh/" target="_blank" rel="noopener noreferrer">Komunikat Microsoftu z 6 sierpnia 1997 r.</a></p>
+  <aside class="notes"><b>1:05 · Historia 1 (Maciej).</b> Apple było w trudnym momencie. Na konferencji Macworld Steve Jobs ogłasza porozumienie z Microsoftem, a Bill Gates dołącza na ekranie. Odsłoń trzy warunki po kolei. Microsoft zobowiązuje się zainwestować 150 milionów dolarów w akcje bez prawa głosu, rozwijać Office na Maca i zawiera z Apple umowę o wzajemnym licencjonowaniu patentów. Apple zyskuje kapitał i ciągłość ważnego oprogramowania. Microsoft dalej obsługuje użytkowników Maców. Obie firmy wciąż rywalizują na rynku systemów operacyjnych.</aside>
+</section>
+
+<section id="samsung-i-apple" data-sec="01 · Historia" aria-labelledby="title-2b">
+  <h2 id="title-2b">Samsung i&nbsp;Apple</h2>
+  <p class="lead">Najwięksi rywale na rynku smartfonów i&nbsp;jednocześnie partnerzy w&nbsp;biznesie.</p>
+  <div class="rivals">
+    <article class="card flat frag">
+      <p class="eyebrow">Na rynku: rywale</p>
+      <ul><li>Walka o&nbsp;tych samych klientów</li><li>Reklamy, w&nbsp;których wyśmiewają siebie nawzajem</li><li>Wieloletnia wojna patentowa w&nbsp;sądach (2011–2018)</li></ul>
+    </article>
+    <article class="card frag" style="border:4px solid var(--bni-red)">
+      <p class="eyebrow">W&nbsp;fabryce: partnerzy</p>
+      <ul><li>Samsung produkował procesory do pierwszych iPhone’ów</li><li>Dostarcza ekrany OLED do kolejnych modeli iPhone’a</li><li>Apple to jeden z&nbsp;jego największych klientów</li></ul>
+    </article>
+  </div>
+  <p class="source">Na podstawie: G. Cain, „Republika Samsunga”</p>
+  <aside class="notes"><b>1:00 · Historia 2 (Artur).</b> Najpierw lewa karta, potem prawa. Samsung był przez lata jednym z&nbsp;największych dostawców komponentów dla Apple. Trzymali się nawzajem w&nbsp;garści: Apple był ogromnym odbiorcą, a&nbsp;na zewnątrz obie firmy prowadziły reklamy wymierzone w&nbsp;siebie. Spór patentowy zakończyła ugoda w&nbsp;2018 r. Książka „Republika Samsunga” (Geoffrey Cain) dobrze opisuje tę relację.</aside>
+</section>
+
+<section id="wygrana" class="red centered" data-sec="01 · Historia" aria-labelledby="title-3">
+  <h1 id="title-3" class="fadeup">Aby wygrać,<br>nie musisz doprowadzić<br>do <em class="acc">przegranej konkurenta.</em></h1>
+  <aside class="notes"><b>0:25 · Podsumowanie dwóch historii (Maciej).</b> To sens obu historii i&nbsp;wypowiedzi Jobsa z&nbsp;1997 r. Wróćmy na naszą salę. Czy sukces firmy, która robi coś podobnego do nas, zawsze musi się odbywać naszym kosztem? Daj sali chwilę na zastanowienie.</aside>
+</section>
+
+<section id="koopetycja" data-sec="02 · Coopetition" aria-labelledby="title-4">
+  <h2 id="title-4" lang="en">Coopetition</h2>
+  <p class="lead">Firmy rywalizują na rynku i&nbsp;współpracują tam, gdzie obie mogą zyskać.</p>
+  <div class="equation fadeup">
+    <article class="card flat">
+      <h3>Konkurujemy</h3>
+      <p>Każdy rozwija własną ofertę i&nbsp;samodzielnie decyduje, jak pozyskuje klientów.</p>
+    </article>
+    <span class="equation-plus" aria-hidden="true">+</span>
+    <article class="card flat">
+      <h3>Współpracujemy</h3>
+      <p>Razem podejmujemy konkretny projekt lub rozwiązujemy problem klienta.</p>
+    </article>
+  </div>
+  <aside class="notes"><b>0:35 · Definicja (Maciej).</b> Wracamy do książki Brandenburgera i&nbsp;Nalebuffa. Coopetition to jednoczesna konkurencja i współpraca. Współpraca dotyczy konkretnego obszaru. Nadal samodzielnie decydujemy o cenach i o tym, gdzie oferujemy usługi. Punktem wyjścia może być pojedyncze polecenie albo jeden konkretny projekt.</aside>
+</section>
+
+<section id="wiekszy-tort" class="grey" data-sec="02 · Coopetition" aria-labelledby="title-5">
+  <p class="eyebrow">Dwie gry w&nbsp;biznesie</p>
+  <h2 id="title-5" class="frag" data-o="2">Wspólnie możemy powiększyć tort</h2>
+  <div class="pie-grid">
+    <article class="card pie-card fadeup">
+      <h3>Gra o&nbsp;sumie zerowej</h3>
+      <div class="pie-area" role="img" aria-label="Mały tort podzielony pomiędzy firmy A i B">
+        <div class="pie small" aria-hidden="true"><span>A</span><span>B</span></div>
+      </div>
+      <p>Walczymy o&nbsp;większy kawałek tego samego tortu.</p>
+    </article>
+    <article class="card pie-card frag" data-o="1">
+      <h3>Wspólna wartość</h3>
+      <div class="pie-area" role="img" aria-label="Większy tort, w którym obie firmy dostają większy kawałek">
+        <div class="pie large" aria-hidden="true"><span>A</span><span>B</span></div>
+      </div>
+      <p>Razem możemy podjąć projekt, który osobno by nam przepadł.</p>
+    </article>
+  </div>
+  <aside class="notes"><b>0:40 · Porównanie (Maciej).</b> Hasło „Wspólnie możemy powiększyć tort” pojawia się dopiero po omówieniu obu gier. Przedsiębiorcy są od tego, żeby piec większe ciastko, a&nbsp;nie dzielić to, które jest. Przy jednym zleceniu dla jednego dostawcy wygrana jednej firmy oznacza przegraną drugiej. Odsłoń drugi tort. Wyobraźcie sobie, że klient ma większy projekt, którego żadna z firm sama nie może zrealizować. Łącząc kompetencje, mogą go obsłużyć. Klient dostaje rozwiązanie, a obie firmy mają udział w pracy, której osobno by nie zdobyły. Wielkości na rysunku są umowne.</aside>
+</section>
+
+<section id="specjalizacje" data-sec="03 · Praktyka BNI" aria-labelledby="title-6">
+  <h2 id="title-6">Ta sama branża nie oznacza<br>tego samego biznesu.</h2>
+  <p class="lead">Dwie agencje marketingowe mogą szukać zupełnie innych zleceń.</p>
+  <div class="profiles fadeup">
+    <article class="card flat">
+      <h3>Agencja A</h3>
+      <dl>
+        <div><dt>Klient</dt><dd>Lokalna firma usługowa</dd></div>
+        <div><dt>Specjalizacja</dt><dd>Reklamy pozyskujące zapytania</dd></div>
+        <div><dt>Projekty</dt><dd>Szybkie kampanie lokalne</dd></div>
+      </dl>
+    </article>
+    <article class="card flat">
+      <h3>Agencja B</h3>
+      <dl>
+        <div><dt>Klient</dt><dd>Sklep internetowy</dd></div>
+        <div><dt>Specjalizacja</dt><dd>Strategia i analityka sprzedaży</dd></div>
+        <div><dt>Projekty</dt><dd>Długofalowy rozwój e-commerce</dd></div>
+      </dl>
+    </article>
+  </div>
+  <aside class="notes"><b>0:55 · Przykład z&nbsp;marketingu (Maciej).</b> Obie osoby przedstawiają się tak samo: „prowadzę agencję marketingową”. Jedna świetnie radzi sobie z pozyskiwaniem zapytań dla lokalnych firm. Druga pracuje z e-commerce i rozwija sprzedaż na podstawie danych. Zlecenie, z którego pierwsza zrezygnuje, może być świetnym poleceniem dla drugiej. Możecie się różnić również zasięgiem, wielkością zespołu i sposobem obsługi klienta. Pytanie do sali: po czym poznajecie, że dany klient pasuje właśnie do was?</aside>
+</section>
+
+<section id="najem" class="grey" data-sec="03 · Praktyka BNI" aria-labelledby="title-6b">
+  <h2 id="title-6b">Jedna branża, <em class="acc">cztery specjalizacje</em></h2>
+  <p class="lead">Zarządzanie najmem: z&nbsp;daleka wyglądamy na konkurencję.</p>
+  <div class="niches">
+    <article class="card frag" style="border:4px solid var(--bni-red)"><h3>Najem długoterminowy</h3><p>Cała Polska</p><span class="pill">Artur</span></article>
+    <article class="card frag"><h3>Najem długoterminowy</h3><p>Tylko Rzeszów</p></article>
+    <article class="card frag"><h3>Najem krótkoterminowy</h3><p>Mieszkania na doby</p></article>
+    <article class="card frag"><h3>Kwatery pracownicze</h3><p>Mieszkania dla firm</p></article>
+  </div>
+  <p class="lead frag" style="color:var(--ink);font-weight:700">Wymieniamy się kontaktami, leadami i&nbsp;rekomendacjami. Klient zawsze trafia do właściwej firmy.</p>
+  <aside class="notes"><b>0:50 · Przykład z&nbsp;życia (Artur).</b> Firmy pojawiają się po kolei, na końcu puenta. Ludzie uważają nas za konkurencję, ale każdy robi co innego. Nikt nie obsłuży wszystkiego, a&nbsp;szkoda, żeby klient wyszedł niezadowolony. Mieszkanie na kwatery pracownicze przekazuję koledze z&nbsp;innej grupy BNI. Razem, nie swoimi rękami, obsługujemy większy tort.</aside>
+</section>
+
+<section id="wspolpraca" class="grey" data-sec="03 · Praktyka BNI" aria-labelledby="title-7">
+  <h2 id="title-7">Pięć możliwości współpracy</h2>
+  <div class="opportunities">
+    <article class="card frag"><h3>Rekomendacje</h3><p>Poleć partnera klientowi spoza swojej specjalizacji.</p><p class="ex">Np. kwatery pracownicze trafiają do specjalisty</p></article>
+    <article class="card frag"><h3>Zasoby</h3><p>Poproś o&nbsp;wsparcie, kiedy Twój zespół ma pełny kalendarz.</p><p class="ex">Np. zlecenie, na które dziś brakuje rąk</p></article>
+    <article class="card frag"><h3>Kompetencje</h3><p>Zaproś specjalistę do części projektu.</p><p class="ex">Np. wspólna oferta z&nbsp;firmą o&nbsp;innym głównym profilu</p></article>
+    <article class="card frag"><h3>Wiedza</h3><p>Wymieńcie się doświadczeniem i&nbsp;podnieście standardy rynku.</p><p class="ex">Np. kaucja w&nbsp;najmie stała się standardem</p></article>
+    <article class="card frag"><h3>Skala</h3><p>Podejmijcie razem większy projekt.</p><p class="ex">Np. kilka firm z&nbsp;BNI w&nbsp;jednym przetargu</p></article>
+  </div>
+  <aside class="notes"><b>1:15 · Gdzie zacząć (Maciej i&nbsp;Artur).</b> Odsłaniaj kafle po kolei. Przykłady: rekomendacje i&nbsp;wiedza (kaucje, weryfikacja najemców) opowiada Artur; zasoby, kompetencje (przetargi z&nbsp;firmami o&nbsp;innym profilu) i&nbsp;skala opowiada Maciej. Maciej może dodać: jedyny lokalny konkurent, z&nbsp;którym nigdy nie walczyliśmy o&nbsp;tego samego klienta, a&nbsp;gdy trzeba coś skonsultować, np. w&nbsp;sprawie pracowników, dzwonimy do siebie. Rekomendacja to dobry początek. Przy nadmiarze pracy można poprosić drugą firmę o wsparcie. Współpraca przy jednym projekcie pozwala uzupełnić kompetencje lub zrobić coś większego. Możemy też dzielić się doświadczeniem, np. jak organizujemy wdrożenie nowych pracowników. Poufne dane zostają w firmie, a ceny i decyzje o tym, komu oferujemy usługi, ustalamy samodzielnie.</aside>
+</section>
+
+<section id="sala" class="red centered" data-sec="03 · Praktyka BNI" aria-labelledby="title-7b">
+  <p class="eyebrow">Pytanie do sali</p>
+  <h1 id="title-7b" class="fadeup">Kto z&nbsp;Was ma na tej sali <em class="acc">konkurencję?</em></h1>
+  <h1 class="frag" style="font-size:72px">A&nbsp;kto już ją poznał?</h1>
+  <aside class="notes"><b>0:30 · Pytanie do sali (Artur).</b> Poproś o&nbsp;podniesienie rąk. Kliknij: drugie pytanie. Przejście do zadania: macie dziś podejść, zagadać i&nbsp;zapytać.</aside>
+</section>
+
+<section id="pytania" data-sec="03 · Praktyka BNI" aria-labelledby="title-8">
+  <h2 id="title-8">Trzy pytania do potencjalnego konkurenta</h2>
+  <ol class="questions fadeup">
+    <li><span aria-hidden="true">1</span>Jaki jest Twój idealny klient?</li>
+    <li><span aria-hidden="true">2</span>Jakich projektów się nie podejmujesz i&nbsp;dlaczego?</li>
+    <li><span aria-hidden="true">3</span>Czego potrzebujesz, żeby rozwinąć firmę, a&nbsp;czego Ci dziś brakuje?</li>
+  </ol>
+  <aside class="notes"><b>0:45 · Zadanie (Maciej).</b> Wróćcie myślą do osoby z początku. Wybierzcie jedno z tych pytań na start. Po tej edukacji, podczas dzisiejszego spotkania, podejdźcie do niej i spróbujcie znaleźć jedną sytuację, w której możecie sobie pomóc. Daj sali kilka sekund na wybranie osoby i pytania.</aside>
+</section>
+
+<section id="puenta" class="slate centered" data-sec="Edukacja BNI" aria-labelledby="title-9">
+  <h1 id="title-9" class="fadeup">Nie musimy przestać konkurować,<br>żeby zacząć <em class="acc">współpracować.</em></h1>
+  <p class="lead fadeup">Podejdź dziś do jednej osoby z&nbsp;drugiej grupy i&nbsp;zadaj jej jedno z&nbsp;tych pytań.</p>
+  <aside class="notes"><b>0:30 · Puenta i&nbsp;zadanie domowe (Artur).</b> Dziś bierzesz swoją konkurencję i&nbsp;rozmawiasz z&nbsp;nią. To pierwszy krok. Wyłączność branżowa ma swoje miejsce w każdej z naszych grup. Dzisiejsze spotkanie daje nam okazję do rozmowy, której zwykle nie odbywamy. Być może osoba po drugiej stronie sali umie pomóc przy projekcie albo dobrze obsłużyć klienta, któremu wy musielibyście odmówić. Zacznijcie od jednej rozmowy.</aside>
+</section>
+
+<img id="logo" src="bni-logo.png" alt="BNI">
+<div id="sec"><span class="pill" id="secLbl"></span></div>
+<div id="pager"><span id="pgNow">1</span> / <span id="pgAll"></span></div>
+</main>
+<div id="notesPanel"></div>
+<div id="hint">← → zmiana slajdu · F pełny ekran · N notatki</div>
+<script>
+(function () {
+  'use strict';
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(stage.querySelectorAll(':scope > section'));
+  var cur = 0;
+  document.getElementById('pgAll').textContent = slides.length;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  function show(i, back) {
+    if (i < 0 || i >= slides.length) return;
+    slides[cur].classList.remove('active');
+    cur = i;
+    var sl = slides[cur];
+    sl.classList.add('active');
+    // Elementy .frag: wchodząc do przodu — ukryte, wracając — wszystkie widoczne.
+    sl.querySelectorAll('.frag').forEach(function (f) { reveal(f, !!back); });
+    var dark = sl.classList.contains('red') || sl.classList.contains('slate');
+    document.getElementById('logo').classList.toggle('off', dark); // logo BNI tylko na jasnym tle
+    document.getElementById('sec').classList.toggle('inv', dark);
+    document.getElementById('pager').classList.toggle('inv', dark);
+    var lbl = sl.getAttribute('data-sec') || '';
+    var m = lbl.match(/^(\d+) · (.*)$/);
+    document.getElementById('secLbl').innerHTML = m ? '<b>' + m[1] + '</b>&nbsp;' + m[2] : lbl;
+    document.getElementById('pgNow').textContent = cur + 1;
+    var n = sl.querySelector('aside.notes');
+    var title = sl.querySelector('h1, h2').innerText.replace(/\s+/g, ' ');
+    document.getElementById('notesPanel').innerHTML = '<b>Slajd ' + (cur + 1) + ' · ' + title + '</b><br>' + (n ? n.innerHTML : '—');
+    if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  }
+  // Elementy .frag odsłaniane po kolei; atrybut data-o zmienia kolejność (np. od dołu).
+  function frags() { return Array.prototype.slice.call(slides[cur].querySelectorAll('.frag')).map(function (f, i) { return [f, +(f.getAttribute('data-o') || i + 1)]; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return x[0]; }); }
+  function reveal(fragment, visible) {
+    fragment.classList.toggle('on', visible);
+    fragment.setAttribute('aria-hidden', String(!visible));
+  }
+  function next() { var f = frags().filter(function (x) { return !x.classList.contains('on'); })[0]; if (f) { reveal(f, true); } else show(cur + 1); }
+  function prev() { var on = frags().filter(function (x) { return x.classList.contains('on'); }); if (on.length) reveal(on[on.length - 1], false); else show(cur - 1, true); }
+  function fromHash() { var n = parseInt(location.hash.slice(1), 10); return n > 0 ? n - 1 : 0; }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest('a, button') && (e.key === 'Enter' || e.key === ' ')) return;
+    var k = e.key;
+    if (k === 'Escape' && document.body.classList.contains('show-notes')) {
+      document.body.classList.remove('show-notes');
+      return;
+    }
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(k) >= 0) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(k) >= 0) { e.preventDefault(); prev(); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); }
+    else if (k === 'h' || k === 'H') document.body.classList.toggle('hide-ui');
+    else if (k === 'n' || k === 'N') document.body.classList.toggle('show-notes');
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#notesPanel, a, button')) return;
+    if (e.clientX < window.innerWidth / 3) prev(); else next();
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 40) { if (dx < 0) next(); else prev(); } });
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function () { show(Math.min(fromHash(), slides.length - 1)); });
+  setTimeout(function () { document.getElementById('hint').style.opacity = 0; }, 4000);
+  cur = Math.min(fromHash(), slides.length - 1);
+  show(cur); fit();
+})();
+</script>
+</body>
+</html>
