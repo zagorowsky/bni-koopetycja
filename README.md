@@ -10,5 +10,7 @@ Prezentacja (12 slajdów) na łączone spotkanie dwóch grup BNI: konkurent czy 
 
 ## Hosting
 
-GitHub Pages przez GitHub Actions (`.github/workflows/deploy.yml`) przy każdej zmianie na `main`.
+Adres: **https://bni.febai.pl/koopetycja/** (strona główna bni.febai.pl przekierowuje do prezentacji).
+
+GitHub Pages przez GitHub Actions (`.github/workflows/deploy.yml`) przy każdej zmianie na `main`. Domena w pliku `CNAME`; w DNS febai.pl rekord CNAME `bni` → `zagorowsky.github.io`.
 Wymaga jednorazowo: Settings → Pages → Build and deployment → Source: GitHub Actions.
